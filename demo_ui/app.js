@@ -335,6 +335,33 @@ function drawScene() {
     ctx.restore();
   }
 
+  if (f.status === "flying" && f.step && Math.abs(f.action[1]) > 0.5) {
+    const side = Math.sign(f.action[1]);
+    const power = Math.abs(f.action[1]);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-f.angle);
+    ctx.scale(side * scale, scale);
+    const nozzleX = .42;
+    const nozzleY = -.18;
+    const endX = nozzleX + .35 + .7 * power;
+    const airflow = ctx.createLinearGradient(nozzleX, 0, endX, 0);
+    airflow.addColorStop(0, "rgba(213, 237, 255, .9)");
+    airflow.addColorStop(.55, "rgba(174, 215, 247, .55)");
+    airflow.addColorStop(1, "rgba(174, 215, 247, 0)");
+    ctx.strokeStyle = airflow;
+    ctx.lineWidth = .065;
+    ctx.lineCap = "round";
+    for (const spread of [-1, 0, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(nozzleX, nozzleY + spread * .045);
+      ctx.quadraticCurveTo(nozzleX + .34, nozzleY + spread * .09,
+        endX - Math.abs(spread) * .17, nozzleY + spread * .18);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   f.shapes.forEach((shape, i) => {
     ctx.fillStyle = i === 0 ? "#d7e2ed" : f.contacts[i - 1] ? "#88d5b0" : "#a5aebe";
     ctx.strokeStyle = i === 0 ? "#5b728a" : "#536174";
